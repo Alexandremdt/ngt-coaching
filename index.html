@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>NGT</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: #15161b; color: #e8e6e3; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .carte { max-width: 26rem; padding: 2rem; text-align: center; }
+  h1 { font-size: 1.4rem; margin: 0 0 .75rem; }
+  p { color: #a9a7a3; line-height: 1.5; }
+  a { color: #e0565b; }
+</style>
+</head>
+<body>
+<div class="carte">
+  <h1>NGT</h1>
+  <p id="message">Ouverture de l'application…</p>
+</div>
+<script>
+// Page relais : renvoie vers l'adresse actuelle de l'application (fichier adresse.txt).
+// Le jeton d'invitation arrive après « # » : il n'est jamais envoyé à ce site, seulement
+// recopié vers l'application (qui le retire aussitôt de l'adresse).
+(async function () {
+  const message = document.getElementById("message");
+  try {
+    const reponse = await fetch("adresse.txt?t=" + Date.now(), { cache: "no-store" });
+    const adresse = (await reponse.text()).trim();
+    if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(adresse)) throw new Error("adresse");
+    const ancre = new URLSearchParams(location.hash.slice(1));
+    const invitation = ancre.get("invitation");
+    let cible = adresse + "/";
+    if (invitation && /^[A-Za-z0-9_-]{10,100}$/.test(invitation)) {
+      cible += "?invitation=" + encodeURIComponent(invitation);
+    }
+    location.replace(cible);
+  } catch (e) {
+    message.textContent = "L'application est momentanément indisponible. Réessayez dans quelques minutes.";
+  }
+})();
+</script>
+</body>
+</html>
