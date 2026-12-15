@@ -29,7 +29,8 @@
   try {
     const reponse = await fetch("adresse.txt?t=" + Date.now(), { cache: "no-store" });
     const adresse = (await reponse.text()).trim();
-    if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(adresse)) throw new Error("adresse");
+    // Adresses acceptées : l'hébergement Render (PC éteint) ou, en secours, le tunnel du PC.
+    if (!/^https:\/\/(ngt-coaching\.onrender\.com|[a-z0-9-]+\.trycloudflare\.com)$/.test(adresse)) throw new Error("adresse");
     const ancre = new URLSearchParams(location.hash.slice(1));
     const invitation = ancre.get("invitation");
     let cible = adresse + "/";
